@@ -1,0 +1,12 @@
+{
+  "appId": "vn.nlmt.tinhtoan",
+  "appName": "Tính toán NLMT",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0F172A"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

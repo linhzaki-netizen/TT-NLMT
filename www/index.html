@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Tính toán NLMT</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">☀</div>
+      <div>
+        <div class="header-title" id="headerAppName">Tính toán NLMT</div>
+        <div class="header-sub">Tư vấn & thiết kế nhanh • Biểu giá EVN 11/2026</div>
+      </div>
+    </div>
+    <span class="header-badge">v1.0</span>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: INPUT FORM -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>1. Thông tin hóa đơn điện</h2>
+
+        <div class="field">
+          <label for="customerName">Tên khách hàng / Công trình (tùy chọn)</label>
+          <input type="text" id="customerName" placeholder="VD: Anh Minh – Trang trại gà / Nhà phố" />
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="consumptionInput" id="consumptionLabel">Tiền điện trung bình / tháng</label>
+            <div class="mode-toggle">
+              <button type="button" class="mode-btn active" data-mode="vnd">VNĐ</button>
+              <button type="button" class="mode-btn" data-mode="kwh">kWh</button>
+            </div>
+          </div>
+          <div class="money-input-wrap">
+            <input type="text" id="consumptionInput" inputmode="numeric" value="10.000.000" />
+            <span class="money-unit" id="consumptionUnit">VNĐ/th</span>
+          </div>
+          <div class="chip-row" id="quickMoneyChips">
+            <button type="button" class="chip" data-val="2000000">2 triệu</button>
+            <button type="button" class="chip" data-val="3500000">3,5 triệu</button>
+            <button type="button" class="chip" data-val="5000000">5 triệu</button>
+            <button type="button" class="chip active" data-val="10000000">10 triệu</button>
+            <button type="button" class="chip" data-val="25000000">25 triệu</button>
+            <button type="button" class="chip" data-val="50000000">50 triệu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>2. Đối tượng & Hệ thống điện</h2>
+
+        <div class="field">
+          <label>Đối tượng sử dụng điện</label>
+          <div class="option-grid-3" id="customerTypeGroup">
+            <div class="opt-card" data-type="residential">
+              <span class="opt-title">Nhà dân dụng</span>
+              <span class="opt-sub">Sinh hoạt 5 bậc</span>
+            </div>
+            <div class="opt-card active" data-type="business">
+              <span class="opt-title">Kinh doanh</span>
+              <span class="opt-sub">DN • 3 khung giờ</span>
+            </div>
+            <div class="opt-card" data-type="production">
+              <span class="opt-title">Sản xuất</span>
+              <span class="opt-sub">Xưởng / Trại • 3 giá</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="voltageField">
+          <label>Cấp điện áp đấu nối (Doanh nghiệp)</label>
+          <div class="option-grid-2" id="voltageGroup">
+            <div class="opt-card active" data-voltage="lv">
+              <span class="opt-title">Hạ áp (≤ 1kV)</span>
+              <span class="opt-sub">Lưới 220V / 380V</span>
+            </div>
+            <div class="opt-card" data-voltage="mv">
+              <span class="opt-title">Trung áp (> 1kV)</span>
+              <span class="opt-sub">Trạm biến áp riêng</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Loại nguồn điện hiện tại</label>
+          <div class="option-grid-2" id="phaseGroup">
+            <div class="opt-card" data-phase="1">
+              <span class="opt-title">Điện 1 Pha (220V)</span>
+              <span class="opt-sub">Inverter 1 pha ≤ 10kW</span>
+            </div>
+            <div class="opt-card active" data-phase="3">
+              <span class="opt-title">Điện 3 Pha (380V)</span>
+              <span class="opt-sub">Inverter 3 pha công suất lớn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-form">
+          <div class="field">
+            <label for="regionSelect">Khu vực lắp đặt</label>
+            <select id="regionSelect"></select>
+          </div>
+          <div class="field">
+            <label for="yieldInput">Giờ nắng thực (kWh/kWp/ng)</label>
+            <input type="number" id="yieldInput" step="0.1" min="2.5" max="5.5" value="3.9" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>3. Thời gian sử dụng điện trong ngày</h2>
+
+        <div class="option-grid-2" id="usagePresetGroup"></div>
+
+        <div class="slider-group">
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>☀ Khung có nắng (06:00 – 17:30)</span>
+              <span class="pct pct-day" id="lblPctDay">48%</span>
+            </div>
+            <input type="range" id="sliderDay" min="5" max="90" value="48" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>🌆 Khung tối / Cao điểm (17:30 – 22:30)</span>
+              <span class="pct pct-eve" id="lblPctEve">21%</span>
+            </div>
+            <input type="range" id="sliderEve" min="5" max="85" value="21" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>🌙 Khung đêm / Thấp điểm (22:30 – 06:00)</span>
+              <span class="pct pct-night" id="lblPctNight">31%</span>
+            </div>
+            <input type="range" id="sliderNight" min="0" max="80" value="31" />
+          </div>
+
+          <div class="usage-bar">
+            <div class="seg-day" id="barDay" style="width:48%"></div>
+            <div class="seg-eve" id="barEve" style="width:21%"></div>
+            <div class="seg-night" id="barNight" style="width:31%"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnCalculate">
+        ⚡ TÍNH TOÁN PHƯƠNG ÁN NLMT
+      </button>
+    </section>
+
+    <!-- TAB 2: RESULTS -->
+    <section id="tab-result" class="tab-panel">
+      <div class="summary-hero" id="resultHero">
+        <div class="summary-top">
+          <div>
+            <div style="font-size:12px;color:#CBD5E1" id="resProfileTag">Kinh doanh • 3 Pha</div>
+            <div style="font-size:17px;font-weight:800;margin-top:2px" id="resCustomerTitle">Phân tích phụ tải</div>
+          </div>
+          <span class="header-badge" id="resAvgPrice">~3.439 đ/kWh</span>
+        </div>
+        <div class="summary-kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-val" id="resBill">—</span>
+            <span class="kpi-lbl">Hóa đơn / tháng</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-val" id="resKwh">—</span>
+            <span class="kpi-lbl">Sản lượng / tháng</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-val" id="resBaseLoad">—</span>
+            <span class="kpi-lbl">Tải TB ngày / tối</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="engineeringNotes"></div>
+
+      <!-- 3 Package Tabs -->
+      <div class="pkg-tabs" id="pkgTabs"></div>
+
+      <!-- Selected Package Details -->
+      <div class="card" id="pkgDetailCard">
+        <h2 class="card-title"><span class="dot"></span><span id="pkgDetailTitle">Chi tiết cấu hình đề xuất</span></h2>
+        <ul class="spec-list" id="pkgSpecList"></ul>
+
+        <div class="action-row">
+          <button type="button" class="btn-success" id="btnExportCard">📷 Xuất ảnh báo giá</button>
+          <button type="button" class="btn-secondary" id="btnSaveHistory">💾 Lưu lịch sử</button>
+        </div>
+      </div>
+
+      <!-- Visual Chart Card -->
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>Biểu đồ dòng tiền & hoàn vốn (10 năm)</h2>
+        <div class="chart-box" id="cashflowChart"></div>
+      </div>
+
+      <!-- 3-Package Comparison Table -->
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>So sánh nhanh 3 phương án</h2>
+        <div class="table-wrap">
+          <table class="comp-table" id="compTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="label-row">
+          <h2 class="card-title" style="margin:0"><span class="dot"></span>Lịch sử đã tính</h2>
+          <button type="button" class="btn-danger" id="btnClearHistory">Xóa tất cả</button>
+        </div>
+        <div id="historyList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>Thông tin đơn vị tư vấn (in lên phiếu)</h2>
+        <div class="field">
+          <label for="setCompany">Tên công ty / Thương hiệu</label>
+          <input type="text" id="setCompany" />
+        </div>
+        <div class="grid-2-form">
+          <div class="field">
+            <label for="setConsultant">Người tư vấn</label>
+            <input type="text" id="setConsultant" />
+          </div>
+          <div class="field">
+            <label for="setHotline">Số điện thoại / Zalo</label>
+            <input type="tel" id="setHotline" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>Đơn giá thi công & Thông số kỹ thuật</h2>
+        <div class="grid-2-form">
+          <div class="field">
+            <label for="setOngrid1P">Hòa lưới 1P (triệu/kWp)</label>
+            <input type="number" step="0.5" id="setOngrid1P" />
+          </div>
+          <div class="field">
+            <label for="setOngrid3P">Hòa lưới 3P (triệu/kWp)</label>
+            <input type="number" step="0.5" id="setOngrid3P" />
+          </div>
+          <div class="field">
+            <label for="setHybrid1P">Hybrid 1P chưa pin (tr/kWp)</label>
+            <input type="number" step="0.5" id="setHybrid1P" />
+          </div>
+          <div class="field">
+            <label for="setHybrid3P">Hybrid 3P chưa pin (tr/kWp)</label>
+            <input type="number" step="0.5" id="setHybrid3P" />
+          </div>
+          <div class="field">
+            <label for="setBatteryPrice">Pin lưu trữ (triệu/kWh)</label>
+            <input type="number" step="0.2" id="setBatteryPrice" />
+          </div>
+          <div class="field">
+            <label for="setPanelWatt">Công suất tấm pin (Wp)</label>
+            <input type="number" step="5" id="setPanelWatt" />
+          </div>
+          <div class="field">
+            <label for="setVatRate">Thuế VAT điện (%)</label>
+            <input type="number" step="1" id="setVatRate" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:12px">
+          <button type="button" class="btn-primary" id="btnSaveSettings" style="padding:11px">Lưu cài đặt</button>
+          <button type="button" class="btn-secondary" id="btnResetSettings">Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><span class="dot"></span>Biểu giá điện đang áp dụng (01/11/2026)</h2>
+        <div id="tariffRefBox" style="font-size:12.5px;color:#334155"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="tab-calc">
+      <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+      <span>Tính toán</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-result">
+      <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>Phương án</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-history">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>Lịch sử</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+
+  <!-- Export Image Preview Modal -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-content">
+      <div style="font-weight:800;font-size:15px;color:#0F172A">Phiếu tư vấn phương án NLMT</div>
+      <div style="font-size:12px;color:#64748B;margin-top:2px">Bấm tải ảnh hoặc chụp màn hình để gửi Zalo cho khách hàng</div>
+      <img id="exportPreviewImg" alt="Phiếu tư vấn NLMT" />
+      <div class="action-row">
+        <a id="btnDownloadPng" class="btn-success" style="text-decoration:none;display:inline-block" download="phieu-tu-van-nlmt.png">⬇ Tải ảnh PNG</a>
+        <button type="button" class="btn-secondary" id="btnCloseModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./tariffs.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
