@@ -1,0 +1,65 @@
+name: Build Android APK (Tính toán NLMT)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Biên dịch file cài đặt Android (.apk)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Tải mã nguồn từ kho lưu trữ
+        uses: actions/checkout@v4
+
+      - name: 2. Cài đặt Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 3. Cài đặt Java JDK 21 (yêu cầu của Capacitor 7)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 4. Cấu hình Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 5. Cài thư viện Capacitor và khởi tạo project Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: 6. Gắn biểu tượng (Icon) cho ứng dụng Android
+        run: |
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            if [ -d "android-icons/$dir" ]; then
+              mkdir -p android/app/src/main/res/$dir
+              cp -f android-icons/$dir/ic_launcher.png android/app/src/main/res/$dir/ic_launcher.png
+              cp -f android-icons/$dir/ic_launcher_round.png android/app/src/main/res/$dir/ic_launcher_round.png
+              cp -f android-icons/$dir/ic_launcher_foreground.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+            fi
+          done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+      - name: 7. Biên dịch file APK (Debug - cài trực tiếp không cần ký)
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: 8. Đổi tên và xuất file APK để tải về
+        run: |
+          mkdir -p release-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Tinh-Toan-NLMT-v1.0.apk
+
+      - name: 9. Tải file APK lên mục Artifacts của GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tinh-Toan-NLMT-Android-APK
+          path: release-apk/Tinh-Toan-NLMT-v1.0.apk
+          retention-days: 30
