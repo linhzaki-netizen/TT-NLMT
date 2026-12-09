@@ -25,16 +25,13 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: 4. Cấu hình Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 5. Cài thư viện Capacitor và khởi tạo project Android
+      - name: 4. Cài thư viện Capacitor và khởi tạo project Android
         run: |
           npm install
           npx cap add android
           npx cap sync android
 
-      - name: 6. Gắn biểu tượng (Icon) cho ứng dụng Android
+      - name: 5. Gắn biểu tượng (Icon) cho ứng dụng Android
         run: |
           for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             if [ -d "android-icons/$dir" ]; then
@@ -46,18 +43,18 @@ jobs:
           done
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
-      - name: 7. Biên dịch file APK (Debug - cài trực tiếp không cần ký)
+      - name: 6. Biên dịch file APK (Debug - cài trực tiếp không cần ký)
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug
 
-      - name: 8. Đổi tên và xuất file APK để tải về
+      - name: 7. Đổi tên và xuất file APK để tải về
         run: |
           mkdir -p release-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Tinh-Toan-NLMT-v1.0.apk
 
-      - name: 9. Tải file APK lên mục Artifacts của GitHub
+      - name: 8. Tải file APK lên mục Artifacts của GitHub
         uses: actions/upload-artifact@v4
         with:
           name: Tinh-Toan-NLMT-Android-APK
